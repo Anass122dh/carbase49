@@ -1,0 +1,87 @@
+<?php
+$cars = [
+    [
+        'id' => 1,
+        'name' => 'Pegassi Zentorno',
+        'manufacturer' => 'Pegassi',
+        'class' => 'Super',
+        'price' => 725000,
+        'top_speed' => '122.0 mph',
+        'drivetrain' => 'AWD',
+        'seats' => 2,
+        'release' => 'High Life Update',
+        'image' => 'https://static.wikia.nocookie.net/gtawiki/images/5/5f/Zentorno-GTAVee-FrontQuarter.png/revision/latest/scale-to-width-down/800',
+        'fallback_image' => 'https://images.unsplash.com/photo-1544829099-b9a0c07fad1a?auto=format&fit=crop&w=800&q=80',
+        'description' => 'A sleek, aggressive hypercar known for its sharp angular design, rapid acceleration, and rear louvers.'
+    ],
+    [
+        'id' => 2,
+        'name' => 'Annis Elegy RH8',
+        'manufacturer' => 'Annis',
+        'class' => 'Sports',
+        'price' => 0,
+        'top_speed' => '118.5 mph',
+        'drivetrain' => 'AWD',
+        'seats' => 2,
+        'release' => 'Launch',
+        'image' => 'https://static.wikia.nocookie.net/gtawiki/images/2/2b/ElegyRH8-GTAVee-FrontQuarter.png/revision/latest/scale-to-width-down/800',
+        'fallback_image' => 'https://images.unsplash.com/photo-1614162692292-7ac56d7f7f1e?auto=format&fit=crop&w=800&q=80',
+        'description' => 'A legendary Japanese sports coupe offering incredible cornering grip and heavy customization options.'
+    ],
+    [
+        'id' => 3,
+        'name' => 'Vapid Dominator GTX',
+        'manufacturer' => 'Vapid',
+        'class' => 'Muscle',
+        'price' => 725000,
+        'top_speed' => '108.5 mph',
+        'drivetrain' => 'RWD',
+        'seats' => 2,
+        'release' => 'Southern SA Super Sport',
+        'image' => 'https://static.wikia.nocookie.net/gtawiki/images/8/8b/DominatorGTX-GTAO-front.png/revision/latest/scale-to-width-down/800',
+        'fallback_image' => 'https://images.unsplash.com/photo-1584345604476-8ec5e12e42dd?auto=format&fit=crop&w=800&q=80',
+        'description' => 'A modern take on the classic American muscle car with aggressive styling and a roaring V8.'
+    ],
+    [
+        'id' => 4,
+        'name' => 'Progen T20',
+        'manufacturer' => 'Progen',
+        'class' => 'Super',
+        'price' => 2200000,
+        'top_speed' => '122.2 mph',
+        'drivetrain' => 'AWD',
+        'seats' => 2,
+        'release' => 'Ill-Gotten Gains Part 2',
+        'image' => 'https://static.wikia.nocookie.net/gtawiki/images/c/c0/T20-GTAVe-front.png/revision/latest/scale-to-width-down/800',
+        'fallback_image' => 'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=800&q=80',
+        'description' => 'Features an active rear spoiler that raises at high speeds and lowers under heavy braking.'
+    ],
+    [
+        'id' => 5,
+        'name' => 'Karin Kuruma (Armored)',
+        'manufacturer' => 'Karin',
+        'class' => 'Sports',
+        'price' => 698250,
+        'top_speed' => '109.7 mph',
+        'drivetrain' => 'AWD',
+        'seats' => 4,
+        'release' => 'Heists Update',
+        'image' => 'https://static.wikia.nocookie.net/gtawiki/images/d/d6/Kuruma%28Armored%29-GTAO-Front.png/revision/latest/scale-to-width-down/800',
+        'fallback_image' => 'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=800&q=80',
+        'description' => 'A four-door sports sedan fitted with heavy armor plating and narrow bulletproof windows.'
+    ],
+    [
+        'id' => 6,
+        'name' => 'Canis Kamacho',
+        'manufacturer' => 'Canis',
+        'class' => 'Off-Road',
+        'price' => 345000,
+        'top_speed' => '116.8 mph',
+        'drivetrain' => 'AWD',
+        'seats' => 4,
+        'release' => 'Doomsday Heist',
+        'image' => 'https://static.wikia.nocookie.net/gtawiki/images/4/47/Kamacho-GTAO-front.png/revision/latest/scale-to-width-down/800',
+        'fallback_image' => 'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=800&q=80',
+        'description' => 'A brutal four-wheel-drive off-road truck built to climb almost any steep terrain with ease.'
+    ]
+];

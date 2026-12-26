@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11120f">
+  <meta name="description" content="Browse newly released GTA 5 and GTA Online vehicles and photos on GTACars.net.">
+  <title>Latest Cars — Carbase</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #11120f;
+      --surface: #191a16;
+      --line: #30312a;
+      --text: #f3f1e8;
+      --muted: #9c9b8f;
+      --accent: #d7fa58;
+      --accent-ink: #17190f;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { min-width: 320px; min-height: 100vh; margin: 0; background: var(--bg); color: var(--text); }
+    a { color: inherit; text-decoration: none; }
+    .shell { width: min(1100px, calc(100% - 40px)); margin-inline: auto; }
+    .topbar { height: 70px; border-bottom: 1px solid rgba(255,255,255,.07); background: rgba(17,18,15,.92); }
+    .topbar-inner { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .wordmark { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 850; letter-spacing: .12em; }
+    .mark { display: grid; width: 30px; height: 30px; place-items: center; border-radius: 9px; background: var(--accent); color: var(--accent-ink); }
+    .wordmark-label span { color: var(--accent); }
+    .back-link { color: var(--muted); font-size: 12px; }
+    .back-link:hover { color: var(--text); }
+    main { display: grid; min-height: calc(100vh - 128px); align-items: center; padding-block: 60px; }
+    .feature { display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); }
+    .copy { align-self: center; padding: clamp(30px, 6vw, 68px); }
+    .eyebrow { display: flex; align-items: center; gap: 10px; margin: 0 0 21px; color: var(--accent); font-size: 10px; font-weight: 750; letter-spacing: .2em; text-transform: uppercase; }
+    .eyebrow::before { width: 22px; height: 1px; background: var(--accent); content: ""; }
+    h1 { margin: 0; font-size: clamp(40px, 6vw, 64px); font-weight: 620; letter-spacing: -.065em; line-height: 1; }
+    h1 em { color: var(--accent); font-style: normal; }
+    .description { max-width: 430px; margin: 21px 0 26px; color: var(--muted); font-size: 14px; line-height: 1.85; }
+    .button { display: inline-flex; min-height: 46px; align-items: center; justify-content: center; gap: 10px; padding: 0 18px; border-radius: 7px; background: var(--accent); color: var(--accent-ink); font-size: 12px; font-weight: 760; transition: transform .18s ease, background .18s ease; }
+    .button:hover { transform: translateY(-2px); background: #e4ff83; }
+    .button svg { width: 15px; height: 15px; }
+    .note { margin: 14px 0 0; color: #77776d; font-size: 10px; line-height: 1.6; }
+    .art { position: relative; display: grid; min-height: 420px; place-items: center; overflow: hidden; border-left: 1px solid var(--line); background: radial-gradient(ellipse at 60% 55%, rgba(201,131,69,.26), transparent 38%), radial-gradient(ellipse at 50% 100%, #38392d, #20211c 64%, #1a1b17); }
+    .art::before { position: absolute; inset: 0; background: repeating-linear-gradient(0deg, transparent 0 49px, rgba(255,255,255,.025) 50px); content: ""; }
+    .art svg { position: relative; width: min(90%, 520px); filter: drop-shadow(0 25px 24px rgba(0,0,0,.52)); }
+    .art-label { position: absolute; right: 20px; bottom: 18px; color: rgba(243,241,232,.62); font-size: 9px; letter-spacing: .16em; text-transform: uppercase; }
+    footer { padding: 20px 0; border-top: 1px solid rgba(255,255,255,.07); color: var(--muted); font-size: 10px; text-align: center; }
+    footer strong { color: var(--text); letter-spacing: .1em; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    @media (max-width: 720px) {
+      .shell { width: min(100% - 28px, 520px); }
+      .feature { grid-template-columns: 1fr; }
+      .copy { padding: 36px 26px; }
+      .art { min-height: 260px; border-top: 1px solid var(--line); border-left: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="wordmark" href="index.html" aria-label="Carbase home">
+        <span class="mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none"><path d="M4 14.5h16l-1.6-5a2 2 0 0 0-1.9-1.4H7.5a2 2 0 0 0-1.9 1.4L4 14.5Zm0 0v3h2m14-3v3h-2M7 17.5h10M7.5 12h9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <span class="wordmark-label">CAR<span>BASE</span></span>
+      </a>
+      <a class="back-link" href="index.html">← Back to Carbase</a>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="feature" aria-labelledby="latest-title">
+      <div class="copy">
+        <p class="eyebrow">Fresh from the streets</p>
+        <h1 id="latest-title">The latest<br><em>rides.</em></h1>
+        <p class="description">Looking for newly released GTA 5 and GTA Online vehicles? Browse the GTACars.net catalog for recent additions, vehicle photos, release dates, and filters.</p>
+        <a class="button" href="https://gtacars.net/?sort=release_date" target="_blank" rel="noopener noreferrer">
+          Browse latest cars on GTACars.net
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14 4h6v6m-1-5-9 9m-6-5v10h10v-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <p class="note">Opens GTACars.net in a new tab. Vehicle listings and photos are provided by that site.</p>
+      </div>
+      <div class="art" role="img" aria-label="Original decorative sports car illustration">
+        <svg viewBox="0 0 800 440" fill="none" aria-hidden="true">
+          <path d="M75 310 141 279l94-94c27-27 56-38 103-40l126 4c46 1 77 17 111 50l75 72 56 34-10 42-69 7c-8-45-37-68-77-68s-67 24-75 69H310c-8-45-36-69-76-69s-68 24-76 69l-93-4 10-41Z" fill="#D7FA58" fill-opacity=".85" stroke="#F3F1E8" stroke-opacity=".48" stroke-width="4" stroke-linejoin="round"/>
+          <path d="m263 213 57-42c18-12 37-17 63-17l75 3 48 53-243 3Z" fill="#222720" stroke="#E9ECD2" stroke-opacity=".5" stroke-width="4" stroke-linejoin="round"/>
+          <path d="m386 157-20 58m109 0-172-2" stroke="#D7FA58" stroke-opacity=".45" stroke-width="4"/>
+          <path d="m91 306 71 4m438-3 81 15" stroke="#FFF4C4" stroke-width="8" stroke-linecap="round" opacity=".8"/>
+          <ellipse cx="400" cy="370" rx="300" ry="25" fill="#000" fill-opacity=".45"/>
+          <circle cx="235" cy="350" r="48" fill="#11120F" stroke="#8D8E81" stroke-width="8"/><circle cx="235" cy="350" r="21" fill="#3C3D35" stroke="#C3C2B5" stroke-width="4"/>
+          <circle cx="575" cy="350" r="48" fill="#11120F" stroke="#8D8E81" stroke-width="8"/><circle cx="575" cy="350" r="21" fill="#3C3D35" stroke="#C3C2B5" stroke-width="4"/>
+        </svg>
+        <span class="art-label">Los Santos / Latest arrivals</span>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <strong>CARBASE</strong> &nbsp;·&nbsp; Browse the original vehicle catalog at
+    <a href="https://gtacars.net/" target="_blank" rel="noopener noreferrer">GTACars.net</a>
+  </footer>
+</body>
+</html>

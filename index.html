@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11120f">
+  <meta name="description" content="Explore the Los Santos vehicle archive: browse, filter, and compare the cars that define the streets.">
+  <title>Carbase — Los Santos Vehicle Archive</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #11120f;
+      --surface: #191a16;
+      --surface-raised: #20211c;
+      --line: #30312a;
+      --text: #f3f1e8;
+      --muted: #9c9b8f;
+      --accent: #d7fa58;
+      --accent-ink: #17190f;
+      --warm: #d78a56;
+      --radius: 16px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+    body { margin: 0; min-width: 320px; background: var(--bg); color: var(--text); }
+    body.modal-open { overflow: hidden; }
+    button, input, select { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    a { color: inherit; text-decoration: none; }
+    button { color: inherit; }
+    .shell { width: min(1160px, calc(100% - 48px)); margin-inline: auto; }
+
+    .topbar {
+      position: sticky; z-index: 5; top: 0; height: 72px;
+      border-bottom: 1px solid rgba(255,255,255,.07);
+      background: rgba(17,18,15,.88); backdrop-filter: blur(18px);
+    }
+    .topbar-inner { height: 100%; display: flex; align-items: center; justify-content: space-between; }
+    .wordmark { display: inline-flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 850; letter-spacing: .12em; }
+    .mark { display: grid; width: 30px; height: 30px; place-items: center; border-radius: 9px; background: var(--accent); color: var(--accent-ink); }
+    .wordmark span span { color: var(--accent); }
+    .nav-links { display: flex; align-items: center; gap: 32px; color: var(--muted); font-size: 13px; }
+    .nav-links a:hover, .nav-links a:focus-visible { color: var(--text); }
+    .nav-count { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px rgba(215,250,88,.65); }
+
+    .hero { display: grid; min-height: 438px; grid-template-columns: 1fr 1.05fr; align-items: center; gap: 32px; padding-block: 54px 58px; }
+    .eyebrow { display: flex; align-items: center; gap: 10px; margin: 0 0 20px; color: var(--accent); font-size: 10px; font-weight: 750; letter-spacing: .2em; text-transform: uppercase; }
+    .eyebrow::before { width: 22px; height: 1px; background: var(--accent); content: ""; }
+    .hero h1 { max-width: 520px; margin: 0; font-size: clamp(42px, 6vw, 72px); font-weight: 620; letter-spacing: -.065em; line-height: .98; }
+    .hero h1 em { color: var(--accent); font-style: normal; }
+    .hero-copy { max-width: 390px; margin: 20px 0 26px; color: var(--muted); font-size: 14px; line-height: 1.8; }
+    .button-primary { display: inline-flex; min-height: 45px; align-items: center; justify-content: center; gap: 10px; padding: 0 18px; border: 0; border-radius: 7px; background: var(--accent); color: var(--accent-ink); cursor: pointer; font-size: 12px; font-weight: 760; transition: transform .18s ease, background .18s ease; }
+    .button-primary:hover { transform: translateY(-2px); background: #e4ff83; }
+    .button-primary svg { width: 15px; height: 15px; }
+    .hero-art {
+      position: relative; display: flex; min-height: 315px; align-items: center; justify-content: center; overflow: hidden;
+      border: 1px solid rgba(255,255,255,.09); border-radius: 18px;
+      background: radial-gradient(ellipse at 68% 58%, rgba(201,131,69,.31), transparent 34%), radial-gradient(ellipse at 50% 100%, #38392d, #20211c 64%, #1a1b17);
+    }
+    .hero-art::before { position: absolute; inset: 0; background: linear-gradient(115deg, rgba(17,18,15,.34), transparent 56%), repeating-linear-gradient(0deg, transparent 0 49px, rgba(255,255,255,.025) 50px); content: ""; }
+    .hero-art img { position: relative; z-index: 1; width: 100%; height: 315px; object-fit: contain; filter: drop-shadow(0 26px 26px rgba(0,0,0,.62)); }
+    .art-label { position: absolute; z-index: 2; right: 18px; bottom: 17px; color: rgba(243,241,232,.62); font-size: 9px; letter-spacing: .16em; text-transform: uppercase; }
+    .hero-index { position: absolute; top: 18px; left: 20px; z-index: 2; color: rgba(243,241,232,.7); font-size: 10px; letter-spacing: .12em; }
+
+    .collection { padding: 22px 0 82px; border-top: 1px solid rgba(255,255,255,.07); }
+    .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin: 24px 0 22px; }
+    .section-heading h2 { margin: 0; font-size: 28px; font-weight: 580; letter-spacing: -.045em; }
+    .section-heading p { margin: 7px 0 0; color: var(--muted); font-size: 12px; }
+    .catalog-number { color: var(--muted); font-size: 10px; letter-spacing: .12em; }
+    .filters { display: grid; grid-template-columns: minmax(190px, 1fr) 190px 190px; gap: 10px; margin-bottom: 16px; }
+    .search-wrap { position: relative; }
+    .search-wrap svg { position: absolute; top: 50%; left: 14px; width: 16px; height: 16px; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+    .control { width: 100%; height: 44px; padding: 0 13px; border: 1px solid var(--line); border-radius: 7px; outline: none; background: var(--surface); color: var(--text); font-size: 12px; }
+    .search-wrap .control { padding-left: 40px; }
+    .control:focus { border-color: rgba(215,250,88,.72); box-shadow: 0 0 0 3px rgba(215,250,88,.08); }
+    .control::placeholder { color: #77776d; }
+    select.control { cursor: pointer; }
+    .filter-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 0 22px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+    .chip { min-height: 30px; padding: 0 12px; border: 1px solid var(--line); border-radius: 99px; background: transparent; color: var(--muted); cursor: pointer; font-size: 10px; transition: .18s ease; }
+    .chip:hover { border-color: #67695b; color: var(--text); }
+    .chip[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); font-weight: 700; }
+    .result-count { flex: 0 0 auto; color: var(--muted); font-size: 11px; }
+    .car-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .car-card { overflow: hidden; border: 1px solid var(--line); border-radius: 11px; background: var(--surface); transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease; }
+    .car-card:hover { transform: translateY(-4px); border-color: #515247; box-shadow: 0 16px 38px rgba(0,0,0,.2); }
+    .card-visual { position: relative; display: block; height: 198px; overflow: hidden; background: radial-gradient(ellipse at 50% 100%, #414238, #292a24 68%, #21221e); cursor: pointer; }
+    .card-visual::after { position: absolute; inset: 0; background: linear-gradient(0deg, rgba(17,18,15,.4), transparent 48%); content: ""; pointer-events: none; }
+    .card-visual img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s ease; }
+    .car-card:hover .card-visual img { transform: scale(1.045); }
+    .class-tag { position: absolute; z-index: 1; top: 12px; left: 12px; padding: 6px 9px; border: 1px solid rgba(255,255,255,.12); border-radius: 4px; background: rgba(17,18,15,.76); color: var(--text); font-size: 9px; font-weight: 650; letter-spacing: .1em; text-transform: uppercase; backdrop-filter: blur(8px); }
+    .favorite { position: absolute; z-index: 2; top: 10px; right: 10px; display: grid; width: 33px; height: 33px; place-items: center; border: 1px solid rgba(255,255,255,.15); border-radius: 50%; background: rgba(17,18,15,.68); color: white; cursor: pointer; backdrop-filter: blur(8px); }
+    .favorite svg { width: 15px; height: 15px; }
+    .favorite[aria-pressed="true"] { color: var(--accent); }
+    .favorite[aria-pressed="true"] svg { fill: currentColor; }
+    .card-info { padding: 15px 16px 14px; }
+    .manufacturer { margin: 0 0 5px; color: var(--muted); font-size: 9px; font-weight: 650; letter-spacing: .14em; text-transform: uppercase; }
+    .card-title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+    .card-title { overflow: hidden; margin: 0; font-size: 16px; font-weight: 590; letter-spacing: -.035em; text-overflow: ellipsis; white-space: nowrap; }
+    .card-price { flex: 0 0 auto; color: var(--accent); font-size: 12px; font-weight: 730; }
+    .card-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; padding-top: 11px; border-top: 1px solid var(--line); color: var(--muted); font-size: 10px; }
+    .speed-value { display: inline-flex; align-items: center; gap: 6px; color: #d3d1c5; }
+    .speed-value svg { width: 13px; height: 13px; color: var(--warm); }
+    .details-link { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); transition: color .18s ease; }
+    .details-link:hover { color: var(--accent); }
+    .details-link svg { width: 13px; height: 13px; }
+    .empty-state { grid-column: 1/-1; padding: 54px 20px; border: 1px dashed var(--line); border-radius: 11px; color: var(--muted); text-align: center; }
+    .empty-state strong { display: block; margin-bottom: 7px; color: var(--text); font-size: 15px; }
+    .empty-state button { margin-top: 16px; border: 0; background: none; color: var(--accent); cursor: pointer; font-size: 12px; }
+
+    .about { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; padding: 36px 0 54px; border-top: 1px solid rgba(255,255,255,.07); }
+    .about h2 { max-width: 390px; margin: 0; font-size: 29px; font-weight: 570; letter-spacing: -.05em; }
+    .about p { max-width: 470px; margin: 0; color: var(--muted); font-size: 12px; line-height: 1.9; }
+    .footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 0 26px; border-top: 1px solid rgba(255,255,255,.07); color: var(--muted); font-size: 10px; }
+    .footer strong { color: var(--text); letter-spacing: .1em; }
+
+    .modal { position: fixed; z-index: 10; inset: 0; display: grid; place-items: center; padding: 22px; background: rgba(0,0,0,.74); backdrop-filter: blur(8px); }
+    .modal[hidden] { display: none; }
+    .dialog { position: relative; display: grid; width: min(780px, 100%); max-height: min(680px, calc(100vh - 44px)); grid-template-columns: 1.05fr 1fr; overflow: auto; border: 1px solid #3c3d34; border-radius: 14px; background: var(--surface); box-shadow: 0 28px 90px rgba(0,0,0,.58); }
+    .dialog-image { position: sticky; top: 0; min-height: 100%; background: radial-gradient(ellipse at 50% 100%, #414238, #292a24 68%, #21221e); }
+    .dialog-image img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .dialog-content { padding: 30px 28px; }
+    .dialog-close { position: absolute; z-index: 2; top: 12px; right: 12px; display: grid; width: 34px; height: 34px; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: rgba(17,18,15,.82); cursor: pointer; }
+    .dialog-close svg { width: 16px; height: 16px; }
+    .dialog-content h2 { margin: 9px 0 3px; font-size: 27px; font-weight: 590; letter-spacing: -.05em; }
+    .dialog-manufacturer { margin: 0 0 18px; color: var(--muted); font-size: 11px; }
+    .dialog-description { margin: 0 0 22px; color: #c0bfb4; font-size: 12px; line-height: 1.8; }
+    .dialog-price { display: flex; align-items: center; justify-content: space-between; margin-bottom: 17px; padding: 13px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--muted); font-size: 11px; }
+    .dialog-price strong { color: var(--accent); font-size: 18px; }
+    .spec-list { margin: 0; }
+    .spec-row { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 11px; }
+    .spec-row dt { color: var(--muted); }
+    .spec-row dd { margin: 0; font-weight: 620; text-align: right; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+    @media (max-width: 800px) {
+      .hero { min-height: unset; grid-template-columns: 1fr; gap: 28px; padding-block: 48px; }
+      .hero-art, .hero-art img { min-height: 260px; height: 260px; }
+      .car-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .about { gap: 24px; }
+    }
+    @media (max-width: 600px) {
+      .shell { width: min(100% - 32px, 460px); }
+      .topbar { height: 62px; }
+      .nav-links { gap: 15px; font-size: 11px; }
+      .nav-count { display: none; }
+      .hero { padding-block: 40px 42px; }
+      .hero h1 { font-size: clamp(43px, 12vw, 62px); }
+      .hero-art, .hero-art img { min-height: 220px; height: 220px; }
+      .filters { grid-template-columns: 1fr 1fr; }
+      .search-wrap { grid-column: 1/-1; }
+      .filter-row { align-items: flex-start; flex-direction: column; gap: 13px; }
+      .car-grid { grid-template-columns: 1fr; gap: 12px; }
+      .card-visual { height: 220px; }
+      .about { grid-template-columns: 1fr; gap: 14px; }
+      .about h2 { font-size: 26px; }
+      .footer { align-items: flex-start; flex-direction: column; }
+      .dialog { grid-template-columns: 1fr; }
+      .dialog-image { position: relative; min-height: 220px; }
+      .dialog-content { padding: 23px 20px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="wordmark" href="#" aria-label="Carbase home">
+        <span class="mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none"><path d="M4 14.5h16l-1.6-5a2 2 0 0 0-1.9-1.4H7.5a2 2 0 0 0-1.9 1.4L4 14.5Zm0 0v3h2m14-3v3h-2M7 17.5h10M7.5 12h9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <span>CAR<span>BASE</span></span>
+      </a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="#garage">The garage</a>
+        <a href="new-cars.html">Latest cars</a>
+        <a href="#about">About</a>
+      </nav>
+      <div class="nav-count"><span class="status-dot" aria-hidden="true"></span> LOS SANTOS ARCHIVE</div>
+    </div>
+  </header>
+
+  <main>
+    <section class="shell hero" aria-labelledby="hero-title">
+      <div>
+        <p class="eyebrow">The city runs on legends</p>
+        <h1 id="hero-title">Find your<br>kind of <em>fast.</em></h1>
+        <p class="hero-copy">A field guide to the machines that own the streets. Six icons, one garage, and all the details worth knowing before you take the long way home.</p>
+        <a class="button-primary" href="#garage">Explore the collection
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+      <div class="hero-art" aria-label="Featured car: Progen T20">
+        <span class="hero-index">FEATURED / 001</span>
+        <img id="hero-image" alt="Progen T20 supercar">
+        <span class="art-label">PROGEN — T20</span>
+      </div>
+    </section>
+
+    <section class="collection" id="garage" aria-labelledby="garage-title">
+      <div class="shell">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Built for the open road</p>
+            <h2 id="garage-title">The collection</h2>
+            <p>Icons of the city, gathered in one place.</p>
+          </div>
+          <span class="catalog-number">CATALOG&nbsp; / &nbsp;LS-001</span>
+        </div>
+
+        <div class="filters" role="search">
+          <label class="search-wrap">
+            <span class="sr-only" hidden>Search vehicles</span>
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.7"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            <input id="search" class="control" type="search" aria-label="Search a car or manufacturer" placeholder="Search a car or manufacturer..." autocomplete="off">
+          </label>
+          <label>
+            <span hidden>Filter by vehicle class</span>
+            <select id="class-select" class="control" aria-label="Filter by class">
+              <option value="All">All classes</option>
+              <option value="Super">Super</option>
+              <option value="Sports">Sports</option>
+              <option value="Muscle">Muscle</option>
+              <option value="Off-Road">Off-Road</option>
+            </select>
+          </label>
+          <label>
+            <span hidden>Sort vehicles</span>
+            <select id="sort-select" class="control" aria-label="Sort vehicles">
+              <option value="featured">Sort: Featured</option>
+              <option value="price-low">Price: Low to high</option>
+              <option value="price-high">Price: High to low</option>
+              <option value="speed">Top speed</option>
+              <option value="name">Name: A to Z</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="filter-row">
+          <div class="chips" id="class-chips" aria-label="Quick filter by class">
+            <button class="chip" type="button" data-class="All" aria-pressed="true">All vehicles</button>
+            <button class="chip" type="button" data-class="Super" aria-pressed="false">Super</button>
+            <button class="chip" type="button" data-class="Sports" aria-pressed="false">Sports</button>
+            <button class="chip" type="button" data-class="Muscle" aria-pressed="false">Muscle</button>
+            <button class="chip" type="button" data-class="Off-Road" aria-pressed="false">Off-Road</button>
+          </div>
+          <span class="result-count" id="result-count" aria-live="polite"></span>
+        </div>
+        <div class="car-grid" id="car-grid" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="shell about" id="about">
+      <h2>More than a spec sheet.<br>A little bit of street history.</h2>
+      <p>Carbase is an independent field guide to the vehicles of Los Santos. Compare the numbers, find a new favorite, and get to know the story behind each ride. Pick a car to open its full spec card. Your saved favorites stay on this device.</p>
+    </section>
+  </main>
+
+  <footer class="shell footer">
+    <strong>CARBASE <span style="color:var(--accent)">/</span> LS ARCHIVE</strong>
+    <span>Made for the love of the drive. &copy; <span id="year"></span></span>
+  </footer>
+
+  <div class="modal" id="vehicle-modal" hidden>
+    <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+      <button class="dialog-close" type="button" aria-label="Close vehicle details">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+      <div class="dialog-image"><img id="dialog-image" alt=""></div>
+      <div class="dialog-content" id="dialog-content"></div>
+    </section>
+  </div>
+
+  <script>
+    "use strict";
+    const cars = [
+      { id: 1, name: "Pegassi Zentorno", manufacturer: "Pegassi", class: "Super", price: 725000, topSpeed: 122.0, drivetrain: "AWD", seats: 2, release: "High Life Update", image: "https://static.wikia.nocookie.net/gtawiki/images/5/5f/Zentorno-GTAVee-FrontQuarter.png/revision/latest/scale-to-width-down/800", fallback: "https://images.unsplash.com/photo-1544829099-b9a0c07fad1a?auto=format&fit=crop&w=800&q=80", description: "A sleek, aggressive hypercar known for its sharp angular design, rapid acceleration, and rear louvers." },
+      { id: 2, name: "Annis Elegy RH8", manufacturer: "Annis", class: "Sports", price: 0, topSpeed: 118.5, drivetrain: "AWD", seats: 2, release: "Launch", image: "https://static.wikia.nocookie.net/gtawiki/images/2/2b/ElegyRH8-GTAVee-FrontQuarter.png/revision/latest/scale-to-width-down/800", fallback: "https://images.unsplash.com/photo-1614162692292-7ac56d7f7f1e?auto=format&fit=crop&w=800&q=80", description: "A legendary Japanese sports coupe offering incredible cornering grip and heavy customization options." },
+      { id: 3, name: "Vapid Dominator GTX", manufacturer: "Vapid", class: "Muscle", price: 725000, topSpeed: 108.5, drivetrain: "RWD", seats: 2, release: "Southern SA Super Sport", image: "https://static.wikia.nocookie.net/gtawiki/images/8/8b/DominatorGTX-GTAO-front.png/revision/latest/scale-to-width-down/800", fallback: "https://images.unsplash.com/photo-1584345604476-8ec5e12e42dd?auto=format&fit=crop&w=800&q=80", description: "A modern take on the classic American muscle car with aggressive styling and a roaring V8." },
+      { id: 4, name: "Progen T20", manufacturer: "Progen", class: "Super", price: 2200000, topSpeed: 122.2, drivetrain: "AWD", seats: 2, release: "Ill-Gotten Gains Part 2", image: "https://static.wikia.nocookie.net/gtawiki/images/c/c0/T20-GTAVe-front.png/revision/latest/scale-to-width-down/800", fallback: "https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=800&q=80", description: "Features an active rear spoiler that raises at high speeds and lowers under heavy braking." },
+      { id: 5, name: "Karin Kuruma (Armored)", manufacturer: "Karin", class: "Sports", price: 698250, topSpeed: 109.7, drivetrain: "AWD", seats: 4, release: "Heists Update", image: "https://static.wikia.nocookie.net/gtawiki/images/d/d6/Kuruma%28Armored%29-GTAO-Front.png/revision/latest/scale-to-width-down/800", fallback: "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=800&q=80", description: "A four-door sports sedan fitted with heavy armor plating and narrow bulletproof windows." },
+      { id: 6, name: "Canis Kamacho", manufacturer: "Canis", class: "Off-Road", price: 345000, topSpeed: 116.8, drivetrain: "AWD", seats: 4, release: "Doomsday Heist", image: "https://static.wikia.nocookie.net/gtawiki/images/4/47/Kamacho-GTAO-front.png/revision/latest/scale-to-width-down/800", fallback: "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=800&q=80", description: "A brutal four-wheel-drive off-road truck built to climb almost any steep terrain with ease." }
+    ];
+
+    function createCarArtwork(car) {
+      const color = { Super: "#d7fa58", Sports: "#8bc5ef", Muscle: "#e58e61", "Off-Road": "#c4ae7b" }[car.class];
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+        <defs>
+          <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#292a24"/><stop offset="1" stop-color="#171813"/></linearGradient>
+          <radialGradient id="glow"><stop stop-color="${color}" stop-opacity=".28"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></radialGradient>
+          <linearGradient id="body" x2=".2" y2="1"><stop stop-color="${color}"/><stop offset="1" stop-color="#777b54"/></linearGradient>
+        </defs>
+        <rect width="800" height="500" fill="url(#bg)"/><ellipse cx="530" cy="270" rx="300" ry="230" fill="url(#glow)"/>
+        <path d="M0 400h800" stroke="#77776d" stroke-opacity=".22"/><path d="M50 450h700" stroke="#77776d" stroke-opacity=".14"/>
+        <ellipse cx="407" cy="378" rx="280" ry="30" fill="#000" opacity=".58"/>
+        <path d="m105 329 67-35 87-91q27-29 85-35l122 3q47 2 92 42l84 64 54 35-10 42-66 8q-8-51-55-51-48 0-58 52H316q-8-52-58-52-49 0-57 52l-97-5Z" fill="url(#body)" stroke="#f3f1e8" stroke-opacity=".38" stroke-width="3" stroke-linejoin="round"/>
+        <path d="m278 210 66-29q18-8 43-8l71 3 48 52-246-2Z" fill="#222720" stroke="#e9ecd2" stroke-opacity=".38" stroke-width="3" stroke-linejoin="round"/>
+        <path d="m393 176-20 50m111 2-174-2" stroke="#d7fa58" stroke-opacity=".32" stroke-width="3"/>
+        <path d="m120 325 73 4m442-4 44 14" stroke="#fff4c4" stroke-width="7" stroke-linecap="round" opacity=".75"/>
+        <circle cx="258" cy="353" r="48" fill="#11120f" stroke="#77776d" stroke-width="7"/><circle cx="258" cy="353" r="22" fill="#3c3d35" stroke="#aaa99a" stroke-width="4"/><circle cx="585" cy="353" r="48" fill="#11120f" stroke="#77776d" stroke-width="7"/><circle cx="585" cy="353" r="22" fill="#3c3d35" stroke="#aaa99a" stroke-width="4"/>
+        <path d="M258 333v40m-20-20h40m307-20v40m-20-20h40" stroke="#aaa99a" stroke-width="3" opacity=".8"/>
+        <text x="54" y="68" fill="#f3f1e8" fill-opacity=".72" font-family="Arial,sans-serif" font-size="15" letter-spacing="4">${car.name.toUpperCase()}</text>
+      </svg>`;
+      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    }
+
+    cars.forEach((car) => { car.fallback = createCarArtwork(car); });
+    const heroImage = document.getElementById("hero-image");
+    const featuredCar = cars.find((car) => car.id === 4);
+    heroImage.src = featuredCar.fallback;
+    heroImage.alt = featuredCar.name + " supercar illustration";
+
+    const grid = document.getElementById("car-grid");
+    const searchInput = document.getElementById("search");
+    const classSelect = document.getElementById("class-select");
+    const sortSelect = document.getElementById("sort-select");
+    const countLabel = document.getElementById("result-count");
+    const modal = document.getElementById("vehicle-modal");
+    const dialogImage = document.getElementById("dialog-image");
+    const dialogContent = document.getElementById("dialog-content");
+    const closeButton = modal.querySelector(".dialog-close");
+    const money = new Intl.NumberFormat("en-US");
+    const favoriteStorageKey = "carbase-favorites";
+    let activeClass = "All";
+    let lastFocusedElement = null;
+    let favorites = new Set();
+    try {
+      const saved = JSON.parse(localStorage.getItem(favoriteStorageKey) || "[]");
+      if (Array.isArray(saved)) favorites = new Set(saved.filter((id) => cars.some((car) => car.id === id)));
+    } catch (error) {
+      console.warn("Saved favorites could not be loaded.", error);
+    }
+
+    function formatPrice(price) {
+      return price > 0 ? "$" + money.format(price) : "Free";
+    }
+
+    function safeImageFallback(image) {
+      image.onerror = function onImageError() {
+        image.onerror = null;
+        const fallback = image.dataset.fallback;
+        if (fallback && image.src !== fallback) image.src = fallback;
+        else image.style.opacity = "0";
+      };
+    }
+
+    function render() {
+      const query = searchInput.value.trim().toLocaleLowerCase();
+      const filtered = cars.filter((car) => {
+        const matchesClass = activeClass === "All" || car.class === activeClass;
+        const matchesSearch = !query || [car.name, car.manufacturer, car.class, car.description].some((value) => value.toLocaleLowerCase().includes(query));
+        return matchesClass && matchesSearch;
+      });
+      const sort = sortSelect.value;
+      if (sort === "price-low") filtered.sort((a, b) => a.price - b.price);
+      if (sort === "price-high") filtered.sort((a, b) => b.price - a.price);
+      if (sort === "speed") filtered.sort((a, b) => b.topSpeed - a.topSpeed);
+      if (sort === "name") filtered.sort((a, b) => a.name.localeCompare(b.name));
+
+      countLabel.textContent = "Showing " + filtered.length + (filtered.length === 1 ? " vehicle" : " vehicles");
+      if (filtered.length === 0) {
+        grid.innerHTML = '<div class="empty-state"><strong>No rides found.</strong>Try another search or clear your filters.<br><button type="button" id="clear-filters">Clear all filters</button></div>';
+        document.getElementById("clear-filters").addEventListener("click", clearFilters);
+        return;
+      }
+
+      grid.innerHTML = filtered.map((car) => `
+        <article class="car-card">
+          <button class="card-visual" type="button" data-details="${car.id}" aria-label="View details for ${car.name}">
+            <img src="${car.image}" data-fallback="${car.fallback}" alt="${car.name}" loading="lazy">
+            <span class="class-tag">${car.class}</span>
+          </button>
+          <button class="favorite" type="button" data-favorite="${car.id}" aria-label="${favorites.has(car.id) ? "Remove " + car.name + " from" : "Add " + car.name + " to"} favorites" aria-pressed="${favorites.has(car.id)}">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.8 8.7c0 4.1-8.8 10-8.8 10s-8.8-5.9-8.8-10a4.7 4.7 0 0 1 8.8-2.3 4.7 4.7 0 0 1 8.8 2.3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="card-info">
+            <p class="manufacturer">${car.manufacturer}</p>
+            <div class="card-title-row"><h3 class="card-title">${car.name}</h3><span class="card-price">${formatPrice(car.price)}</span></div>
+            <div class="card-footer">
+              <span class="speed-value"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4.9 18a9 9 0 1 1 14.2 0M12 13l4-5m-8 9h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>${car.topSpeed.toFixed(1)} mph</span>
+              <button class="details-link" type="button" data-details="${car.id}">View specs <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            </div>
+          </div>
+        </article>`).join("");
+
+      grid.querySelectorAll(".card-visual img").forEach(safeImageFallback);
+      grid.querySelectorAll("[data-details]").forEach((button) => {
+        button.addEventListener("click", () => openDetails(Number(button.dataset.details)));
+      });
+      grid.querySelectorAll("[data-favorite]").forEach((button) => {
+        button.addEventListener("click", () => toggleFavorite(Number(button.dataset.favorite)));
+      });
+    }
+
+    function clearFilters() {
+      searchInput.value = "";
+      activeClass = "All";
+      classSelect.value = "All";
+      document.querySelectorAll(".chip").forEach((chip) => chip.setAttribute("aria-pressed", String(chip.dataset.class === "All")));
+      render();
+      searchInput.focus();
+    }
+
+    function toggleFavorite(id) {
+      if (favorites.has(id)) favorites.delete(id);
+      else favorites.add(id);
+      try {
+        localStorage.setItem(favoriteStorageKey, JSON.stringify(Array.from(favorites)));
+      } catch (error) {
+        console.warn("Favorites could not be saved on this device.", error);
+      }
+      render();
+    }
+
+    function openDetails(id) {
+      const car = cars.find((vehicle) => vehicle.id === id);
+      if (!car) return;
+      lastFocusedElement = document.activeElement;
+      dialogImage.src = car.image;
+      dialogImage.dataset.fallback = car.fallback;
+      dialogImage.alt = car.name;
+      safeImageFallback(dialogImage);
+      dialogContent.innerHTML = `
+        <span class="class-tag" style="position:static;display:inline-block">${car.class}</span>
+        <h2 id="dialog-title">${car.name}</h2>
+        <p class="dialog-manufacturer">by ${car.manufacturer}</p>
+        <p class="dialog-description">${car.description}</p>
+        <div class="dialog-price"><span>Asking price</span><strong>${formatPrice(car.price)}</strong></div>
+        <dl class="spec-list">
+          <div class="spec-row"><dt>Top speed</dt><dd>${car.topSpeed.toFixed(1)} mph</dd></div>
+          <div class="spec-row"><dt>Drivetrain</dt><dd>${car.drivetrain}</dd></div>
+          <div class="spec-row"><dt>Seats</dt><dd>${car.seats}</dd></div>
+          <div class="spec-row"><dt>Release / update</dt><dd>${car.release}</dd></div>
+        </dl>`;
+      modal.hidden = false;
+      document.body.classList.add("modal-open");
+      closeButton.focus();
+    }
+
+    function closeDetails() {
+      modal.hidden = true;
+      document.body.classList.remove("modal-open");
+      if (lastFocusedElement) lastFocusedElement.focus();
+    }
+
+    searchInput.addEventListener("input", render);
+    classSelect.addEventListener("change", () => {
+      activeClass = classSelect.value;
+      document.querySelectorAll(".chip").forEach((chip) => chip.setAttribute("aria-pressed", String(chip.dataset.class === activeClass)));
+      render();
+    });
+    sortSelect.addEventListener("change", render);
+    document.getElementById("class-chips").addEventListener("click", (event) => {
+      const chip = event.target.closest("[data-class]");
+      if (!chip) return;
+      activeClass = chip.dataset.class;
+      classSelect.value = activeClass;
+      document.querySelectorAll(".chip").forEach((button) => button.setAttribute("aria-pressed", String(button === chip)));
+      render();
+    });
+    closeButton.addEventListener("click", closeDetails);
+    modal.addEventListener("click", (event) => {
+      if (event.target === modal) closeDetails();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (modal.hidden) return;
+      if (event.key === "Escape") closeDetails();
+      if (event.key === "Tab") {
+        event.preventDefault();
+        closeButton.focus();
+      }
+    });
+    document.getElementById("year").textContent = String(new Date().getFullYear());
+    render();
+  </script>
+</body>
+</html>

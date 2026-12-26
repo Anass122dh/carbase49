@@ -73,6 +73,13 @@ if (!$selected_car) {
                     <td><?php echo htmlspecialchars($selected_car['release']); ?></td>
                 </tr>
             </table>
+            <?php if (!empty($selected_car['source_url'])): ?>
+                <p class="source-link">
+                    <a href="<?php echo htmlspecialchars($selected_car['source_url']); ?>" target="_blank" rel="noopener noreferrer">
+                        View full vehicle details on GTACars.net &rarr;
+                    </a>
+                </p>
+            <?php endif; ?>
         </div>
     </div>
 </main>

@@ -290,6 +290,20 @@ body {
     font-weight: 600;
 }
 
+.source-link {
+    margin-top: 18px;
+    font-size: 0.9rem;
+}
+
+.source-link a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.source-link a:hover {
+    text-decoration: underline;
+}
+
 @media (max-width: 768px) {
     .container {
         padding: 0 14px;

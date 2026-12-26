@@ -83,5 +83,20 @@ $cars = [
         'image' => 'https://static.wikia.nocookie.net/gtawiki/images/4/47/Kamacho-GTAO-front.png/revision/latest/scale-to-width-down/800',
         'fallback_image' => 'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=800&q=80',
         'description' => 'A brutal four-wheel-drive off-road truck built to climb almost any steep terrain with ease.'
+    ],
+    [
+        'id' => 7,
+        'name' => 'Truffade Adder',
+        'manufacturer' => 'Truffade',
+        'class' => 'Super',
+        'price' => 1000000,
+        'top_speed' => '126.25 mph',
+        'drivetrain' => 'AWD',
+        'seats' => 2,
+        'release' => 'Beach Bum Update',
+        'image' => '',
+        'fallback_image' => '',
+        'description' => 'A high-end two-seat supercar with all-wheel drive and a powerful 8.0-liter engine.',
+        'source_url' => 'https://gtacars.net/gta5/adder'
     ]
 ];
